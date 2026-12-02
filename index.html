@@ -1,3 +1,245 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>SidelineReel Prototype</title></head>
-<body><h1>SidelineReel prototype – coming soon!</h1></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SidelineReel – Roster Tagging Confidence Check (Prototype)</title>
+<style>
+  :root { --ink:#14213d; --muted:#5c677d; --line:#e3e7ee; --bg:#f4f6fa; --brand:#1f6feb; --ok:#1a7f37; --warn:#b26b00; --bad:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--ink); color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  header h1 { font-size:17px; margin:0; }
+  header small { opacity:.75; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; }
+  nav button.active { background:#fff; color:var(--ink); }
+  main { max-width:880px; margin:22px auto; padding:0 16px 60px; }
+  .screen { display:none; } .screen.active { display:block; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  h2 { font-size:20px; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 16px; font-size:14px; }
+  .pill { display:inline-block; font-size:12px; padding:3px 9px; border-radius:999px; font-weight:600; }
+  .pill.ok { background:#e6f4ea; color:var(--ok); } .pill.warn { background:#fff4e0; color:var(--warn); } .pill.bad { background:#fdecea; color:var(--bad); }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .stat { flex:1; min-width:150px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .stat b { font-size:26px; display:block; } .stat span { font-size:13px; color:var(--muted); }
+  .clip { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+  .frame { width:200px; height:120px; border-radius:10px; background:linear-gradient(135deg,#2d6a4f,#40916c); position:relative; flex-shrink:0; overflow:hidden; }
+  .frame .jersey { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:62px; height:70px; background:#fff; border-radius:12px 12px 6px 6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:26px; color:#14213d; filter:blur(var(--blur,0px)); }
+  .frame .ts { position:absolute; bottom:6px; right:8px; color:#fff; font-size:11px; background:rgba(0,0,0,.45); padding:2px 6px; border-radius:4px; }
+  .frame .play { position:absolute; top:6px; left:8px; color:#fff; font-size:11px; background:rgba(0,0,0,.45); padding:2px 6px; border-radius:4px; }
+  .choices { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 13px; cursor:pointer; font-size:14px; }
+  .btn:hover { border-color:var(--brand); }
+  .btn.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+  .btn.danger { color:var(--bad); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .why { font-size:13px; color:var(--muted); margin-top:6px; }
+  .reason { font-size:13px; background:#fff8e6; border:1px solid #f2dca8; border-radius:8px; padding:6px 10px; margin-top:8px; display:inline-block; }
+  .empty { text-align:center; padding:26px; color:var(--ok); font-weight:600; }
+  .phone { max-width:380px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:26px; padding:18px; }
+  .reelthumb { height:180px; border-radius:14px; background:linear-gradient(135deg,#1d3557,#457b9d); position:relative; margin-bottom:12px; }
+  .reelthumb .jersey { width:74px; height:84px; font-size:32px; }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); gap:10px; }
+  .row:last-child { border-bottom:none; }
+  .link { background:none; border:none; color:var(--bad); cursor:pointer; font-size:13px; text-decoration:underline; padding:0; }
+  .modal { position:fixed; inset:0; background:rgba(10,20,40,.5); display:none; align-items:center; justify-content:center; padding:16px; }
+  .modal.show { display:flex; }
+  .modal .card { max-width:380px; width:100%; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td,th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:30px; }
+  footer a { color:var(--brand); }
+  select { padding:8px; border-radius:8px; border:1px solid var(--line); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SidelineReel · Roster Tagging Confidence Check</h1><small>Clickable prototype · Ridgeline U12 Girls vs Eastview FC</small></div>
+  <nav>
+    <button data-go="coach" class="active">1 · Coach review</button>
+    <button data-go="parent">2 · Parent reel</button>
+    <button data-go="health">3 · Product health</button>
+    <button id="reset">↺ Reset demo</button>
+  </nav>
+</header>
+
+<main>
+  <!-- SCREEN 1: COACH REVIEW -->
+  <section id="coach" class="screen active">
+    <h2>Check a few tags before reels go out</h2>
+    <p class="sub">SidelineReel auto-confirmed the clear tags. These clips involve <b>look-alike jersey numbers on your roster</b> (like 4 / 14) or low confidence, so we held them back instead of guessing.</p>
+    <div class="stats">
+      <div class="stat"><b id="sAuto">39</b><span>clips auto-confirmed (high confidence)</span></div>
+      <div class="stat"><b id="sQueue">3</b><span>need your check (about 1 min)</span></div>
+      <div class="stat"><b id="sStatus" style="font-size:18px">Reels on hold</b><span>reels with held clips</span></div>
+    </div>
+    <div id="queue"></div>
+    <div class="card">
+      <div class="row"><div><b>Send reels to 18 families</b><div class="why">Held clips stay out of reels until confirmed. If nobody reviews within 24h, reels send <b>without</b> those clips. We never guess.</div></div>
+      <button class="btn primary" id="sendBtn">Send now</button></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: PARENT REEL -->
+  <section id="parent" class="screen">
+    <h2>Parent view: weekly reel</h2>
+    <p class="sub">The thumbnail is always picked from a coach-confirmed or high-confidence clip. Any parent can flag a clip that isn't their kid.</p>
+    <div style="text-align:center;margin-bottom:12px">Viewing as parent of
+      <select id="kidSel"><option value="14">Sofia L. · #14</option><option value="4">Maya R. · #4</option><option value="1">Ava T. · #1</option></select>
+    </div>
+    <div class="phone">
+      <div class="reelthumb frame" style="width:100%"><span class="play">▶ Weekly reel</span><div class="jersey" id="thumbNum">14</div><span class="ts" id="reelLen">0:48</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="reelTitle">Sofia's highlights</b><button class="btn primary" id="shareBtn" style="padding:6px 12px">Share</button></div>
+      <div id="clipList"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: HEALTH -->
+  <section id="health" class="screen">
+    <h2>Product health: honest version</h2>
+    <p class="sub">Updates live as you click through the demo. Share rate is reported against <b>all generated reels</b>, not just opened ones.</p>
+    <div class="stats">
+      <div class="stat"><b>92%</b><span>Old metric: share rate (opened reels only)</span></div>
+      <div class="stat"><b>64%</b><span>True share rate (all generated reels = 92% × 70% opened)</span></div>
+      <div class="stat"><b id="hFlags">0</b><span>“Not my kid” flags this week (target: ↓ 80%)</span></div>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Metric</th><th>Baseline</th><th>Target (8 weeks)</th><th>This demo</th></tr>
+        <tr><td>Wrong-kid clips reaching a reel (per 1,000 clips)</td><td>Unknown, not tracked today</td><td>↓ 80% from week-1 baseline</td><td id="hWrong">0 sent</td></tr>
+        <tr><td>Generated reels never opened</td><td>~30%</td><td>≤ 20%</td><td>n/a</td></tr>
+        <tr><td>Clips held for coach review</td><td>n/a</td><td>≤ 10% of clips</td><td id="hHeld">3 of 42 (7%)</td></tr>
+        <tr><td>Median time for coach to clear queue</td><td>n/a</td><td>&lt; 12h</td><td id="hTime">pending</td></tr>
+        <tr><td>Reels sent with a held clip auto-excluded</td><td>n/a</td><td>&lt; 15% of reels</td><td id="hExcl">0</td></tr>
+      </table>
+    </div>
+    <div class="card" id="log"><b>Event log</b><div class="why" id="logBody">No events yet. Review clips on screen 1 or flag a clip on screen 2.</div></div>
+  </section>
+
+  <footer>Prototype by Sri Pardhiv Uppalury for the Ajaia Product Manager assessment · <a href="https://ajaia.ai" target="_blank" rel="noopener">ajaia.ai</a> · All data is mock.</footer>
+</main>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <h2 style="font-size:17px">Not your kid in this clip?</h2>
+    <p class="sub">We'll remove it from your reel right away and ask the coach to re-tag it.</p>
+    <div class="choices" style="flex-direction:column">
+      <button class="btn" data-reason="Different kid, similar number">Different kid, similar number</button>
+      <button class="btn" data-reason="Different kid, different team">Different kid / other team</button>
+      <button class="btn" data-reason="Can't tell who it is">Can't tell who it is</button>
+      <button class="btn" id="cancelModal">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const roster = { "4":"Maya R.", "14":"Sofia L.", "1":"Ava T.", "11":"Jada K.", "23":"Priya S.", "32":"Lena M." };
+const seed = () => ({
+  queue: [
+    { id:"c7",  ts:"12:41", seen:"14", blur:"1.5px", conf:61, options:["4","14"], why:"Look-alike numbers on roster: #4 and #14" },
+    { id:"c19", ts:"27:05", seen:"11", blur:"2px",   conf:58, options:["1","11"], why:"Look-alike numbers on roster: #1 and #11" },
+    { id:"c33", ts:"38:52", seen:"32", blur:"1px",   conf:66, options:["23","32"], why:"Swapped digits on roster: #23 and #32" }
+  ],
+  reels: {
+    "14": [ { id:"r1", label:"Goal, 1st half", ts:"08:12", n:"14" }, { id:"r2", label:"Assist", ts:"19:40", n:"14" }, { id:"r3", label:"Big save attempt", ts:"31:02", n:"4", wrong:true } ],
+    "4":  [ { id:"r4", label:"Tackle", ts:"05:55", n:"4" }, { id:"r5", label:"Shot on goal", ts:"22:18", n:"4" } ],
+    "1":  [ { id:"r6", label:"Penalty save", ts:"15:30", n:"1" }, { id:"r7", label:"Distribution", ts:"40:11", n:"1" } ]
+  },
+  auto:39, flags:0, sent:false, excluded:0, log:[], start:Date.now()
+});
+let S = seed();
+
+const $ = id => document.getElementById(id);
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+function log(t){ S.log.unshift(new Date().toLocaleTimeString()+" · "+t); renderHealth(); }
+
+function go(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===name));
+  document.querySelectorAll("nav button[data-go]").forEach(b=>b.classList.toggle("active", b.dataset.go===name));
+  if(name==="health") renderHealth();
+}
+document.querySelectorAll("nav button[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("reset").onclick=()=>{ S=seed(); renderAll(); go("coach"); toast("Demo reset"); };
+
+function renderCoach(){
+  const q=$("queue"); q.innerHTML="";
+  $("sQueue").textContent=S.queue.length;
+  $("sAuto").textContent=S.auto;
+  $("sStatus").textContent = S.sent ? "Sent ✓" : (S.queue.length ? "Reels on hold" : "Ready to send");
+  if(!S.queue.length){ q.innerHTML='<div class="card empty">All clear. Every clip is confirmed. Reels are ready to send.</div>'; }
+  S.queue.forEach(c=>{
+    const d=document.createElement("div"); d.className="card";
+    d.innerHTML=`<div class="clip">
+      <div class="frame" style="--blur:${c.blur}"><span class="play">▶ clip ${c.ts}</span><div class="jersey">${c.seen}</div><span class="ts">0:06</span></div>
+      <div style="flex:1;min-width:220px">
+        <span class="pill warn">${c.flagged ? "Needs re-tag" : "Needs check · "+c.conf+"% confidence"}</span>
+        ${c.flagged?'<span class="pill bad" style="margin-left:6px">Flagged by a parent</span>':''}
+        <div class="reason">${c.why}</div>
+        <div class="why">Who is this?</div>
+        <div class="choices">
+          ${c.options.map(o=>`<button class="btn" data-id="${c.id}" data-pick="${o}">${roster[o]} · #${o}</button>`).join("")}
+          <button class="btn danger" data-id="${c.id}" data-pick="none">Neither / remove clip</button>
+        </div>
+      </div></div>`;
+    q.appendChild(d);
+  });
+  q.querySelectorAll("button[data-pick]").forEach(b=>b.onclick=()=>{
+    const c=S.queue.find(x=>x.id===b.dataset.id);
+    S.queue=S.queue.filter(x=>x.id!==c.id);
+    if(b.dataset.pick==="none"){ log(`Coach removed clip ${c.ts} (no correct match)`); toast("Clip removed from all reels"); }
+    else { S.auto++; log(`Coach confirmed clip ${c.ts} as ${roster[b.dataset.pick]} #${b.dataset.pick}`); toast(`Confirmed: ${roster[b.dataset.pick]} #${b.dataset.pick}`); }
+    if(!S.queue.length && !S.clearedAt){ S.clearedAt=Date.now(); }
+    renderCoach();
+  });
+  $("sendBtn").disabled = S.sent;
+  $("sendBtn").textContent = S.sent ? "Sent ✓" : (S.queue.length ? `Send now (exclude ${S.queue.length} held)` : "Send reels");
+}
+$("sendBtn").onclick=()=>{
+  S.excluded = S.queue.length; S.sent=true;
+  log(`Reels sent to 18 families${S.excluded?`, ${S.excluded} held clip(s) excluded, not guessed`:""}`);
+  toast("Reels sent to 18 families");
+  renderCoach();
+};
+
+function renderParent(){
+  const k=$("kidSel").value, clips=S.reels[k];
+  $("reelTitle").textContent = roster[k].split(" ")[0]+"'s highlights";
+  const thumb = clips.find(c=>!c.wrong) || clips[0];
+  $("thumbNum").textContent = thumb ? thumb.n : k;
+  $("reelLen").textContent = "0:"+String(clips.length*16).padStart(2,"0");
+  $("clipList").innerHTML = clips.length ? clips.map(c=>`<div class="row">
+      <div><b style="font-size:14px">${c.label}</b><div class="why">at ${c.ts} · jersey #${c.n}</div></div>
+      <button class="link" data-flag="${c.id}">Not my kid?</button></div>`).join("") : '<div class="why">No clips this week.</div>';
+  $("clipList").querySelectorAll("[data-flag]").forEach(b=>b.onclick=()=>{ pending={kid:k,id:b.dataset.flag}; $("modal").classList.add("show"); });
+}
+let pending=null;
+$("kidSel").onchange=renderParent;
+$("shareBtn").onclick=()=>toast("Share sheet opened (mock)");
+$("cancelModal").onclick=()=>$("modal").classList.remove("show");
+document.querySelectorAll("[data-reason]").forEach(b=>b.onclick=()=>{
+  const clips=S.reels[pending.kid], c=clips.find(x=>x.id===pending.id);
+  S.reels[pending.kid]=clips.filter(x=>x.id!==pending.id);
+  S.flags++;
+  S.queue.push({ id:"f"+c.id, ts:c.ts, seen:c.n, blur:"1.5px", conf:0, flagged:true, options:Object.keys(roster).filter(n=>n.includes(c.n)||c.n.includes(n)).slice(0,3), why:`Parent report: "${b.dataset.reason}"` });
+  S.sent=false;
+  $("modal").classList.remove("show");
+  log(`Parent flagged clip ${c.ts} in ${roster[pending.kid]}'s reel: ${b.dataset.reason}. Removed and sent to coach queue`);
+  toast("Removed from your reel. Coach asked to re-tag.");
+  renderParent(); renderCoach();
+});
+
+function renderHealth(){
+  $("hFlags").textContent=S.flags;
+  $("hWrong").textContent = S.flags ? `${S.flags} caught by parent, removed` : "0 sent";
+  $("hExcl").textContent=S.excluded;
+  $("hTime").textContent = S.clearedAt ? Math.max(1,Math.round((S.clearedAt-S.start)/1000))+"s (demo)" : "pending";
+  $("logBody").innerHTML = S.log.length ? S.log.map(l=>"• "+l).join("<br>") : "No events yet. Review clips on screen 1 or flag a clip on screen 2.";
+}
+function renderAll(){ renderCoach(); renderParent(); renderHealth(); }
+renderAll();
+</script>
+</body>
+</html>
