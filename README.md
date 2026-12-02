@@ -3,7 +3,9 @@
 A clickable prototype built for the **Product Manager assessment at [Ajaia](https://ajaia.ai)**.
 
 **▶ Live demo:** https://sidelinereel-prototype-chi.vercel.app
+
 **📄 Full write-up:** [SidelineReel_PM_Assessment.md](./SidelineReel_PM_Assessment.md) (roadmap call, spec, AI workflow note)
+
 **🎥 Video walkthrough:** https://www.loom.com/share/71768aa8443a4cc1bdd0b97989c5d267
 
 ---
@@ -30,5 +32,10 @@ Click **↺ Reset demo** to start again.
 A single self-contained `index.html` (HTML, CSS, vanilla JavaScript) with no dependencies and no backend, deployed on Vercel. All data is mock.
 
 ## Author
-**Sri Pardhiv Uppalury** · Product Manager
-[LinkedIn](https://www.linkedin.com/in/u-sri-pardhiv) · [GitHub](https://github.com/0xsri) · sripardhiv.work@gmail.com
+**Sri Pardhiv Uppalury** 
+
+· Product Manager [LinkedIn](https://www.linkedin.com/in/u-sri-pardhiv) 
+
+· [GitHub](https://github.com/0xsri) 
+
+· sripardhiv.work@gmail.com
