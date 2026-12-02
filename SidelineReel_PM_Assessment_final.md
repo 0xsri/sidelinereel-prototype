@@ -1,6 +1,6 @@
 # SidelineReel: What We Build Next
 
-**Video walkthrough:** [PASTE VIDEO LINK]
+**Video walkthrough:** https://www.loom.com/share/71768aa8443a4cc1bdd0b97989c5d267
 
 **Live prototype:** https://sidelinereel-prototype-chi.vercel.app
 
